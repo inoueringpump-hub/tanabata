@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>七夕の夜空と願いの笹原 - 3D七夕祭り</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Google Fonts: 日本風の情緒を出すためにNoto Serif JPを使用 -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;500;700&family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <!-- Three.js CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Reflector.js (r128対応 鏡面反射オブジェクト) -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/objects/Reflector.js"></script>
+</head>
+<body>
+    <!-- 3Dレンダリング用キャンバス -->
+    <canvas id="webgl-canvas"></canvas>
+
+    <!-- ウェルカム / スタート画面 (ブラウザの音声を有効にするためのインタラクション用) -->
+    <div id="welcome-overlay" class="overlay">
+        <div class="welcome-card">
+            <h1>七夕の夜空と願いの笹原</h1>
+            <p class="subtitle">〜 天の川の下で、願いを込めて 〜</p>
+            <div class="welcome-decor">
+                <span class="star">★</span>
+                <span class="line"></span>
+                <span class="star">★</span>
+            </div>
+            <p class="description">
+                ここは幻想的な七夕祭りの会場です。<br>
+                1人称視点で会場を散策し、あなたの願い事を短冊に書いて竹に吊るしましょう。
+            </p>
+            <button id="start-btn" class="btn-primary">会場に入る（音声を有効にする）</button>
+            <div class="control-hints-welcome">
+                <p><strong>【操作方法】</strong></p>
+                <p>PC: マウスドラッグで視点変更 / WASDキー（または方向キー）で移動</p>
+                <p>スマホ: 画面ドラッグで視点変更 / 画面下のコントローラーで移動</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- メインUIレイヤー -->
+    <div id="ui-container" class="hidden">
+        <!-- ヘッダータイトル -->
+        <header class="app-header">
+            <h2 class="glow-text">天の川七夕祭り</h2>
+            <div class="audio-control">
+                <button id="audio-toggle-btn" class="btn-icon" title="環境音ON/OFF">
+                    <span class="icon-sound-off">🔇</span>
+                    <span class="icon-sound-on hidden">🔊</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- 左下: 願い事入力フォーム -->
+        <section class="wish-form-panel glass-panel">
+            <h3>願い事を届ける</h3>
+            <form id="wish-form">
+                <div class="input-group">
+                    <label for="wish-text">願い事（最大20文字）</label>
+                    <input type="text" id="wish-text" placeholder="健康で幸せに過ごせますように..." maxlength="20" required autocomplete="off">
+                </div>
+                <!-- 飾り方の選択 -->
+                <div class="wish-type-group">
+                    <label>届け方</label>
+                    <div class="wish-type-options">
+                        <label class="wish-type-opt active" id="opt-tanzaku">
+                            <input type="radio" name="wish-type" value="tanzaku" checked> 笹に結ぶ
+                        </label>
+                        <label class="wish-type-opt" id="opt-lantern">
+                            <input type="radio" name="wish-type" value="lantern"> 川に流す
+                        </label>
+                    </div>
+                </div>
+                <div class="color-picker-group">
+                    <label id="color-label">短冊の色</label>
+                    <div class="color-options">
+                        <label class="color-opt red active" style="--opt-color: #ff4b4b;"><input type="radio" name="tanzaku-color" value="#ff4b4b" checked></label>
+                        <label class="color-opt blue" style="--opt-color: #3b82f6;"><input type="radio" name="tanzaku-color" value="#3b82f6"></label>
+                        <label class="color-opt yellow" style="--opt-color: #eab308;"><input type="radio" name="tanzaku-color" value="#eab308"></label>
+                        <label class="color-opt white" style="--opt-color: #f8fafc;"><input type="radio" name="tanzaku-color" value="#f8fafc"></label>
+                        <label class="color-opt purple" style="--opt-color: #a855f7;"><input type="radio" name="tanzaku-color" value="#a855f7"></label>
+                    </div>
+                </div>
+                <button type="submit" id="btn-submit-wish" class="btn-submit">願いを届ける</button>
+            </form>
+        </section>
+
+        <!-- 右下: 操作ヘルプ -->
+        <section class="help-panel glass-panel">
+            <h4>操作ガイド</h4>
+            <div class="help-content">
+                <div class="control-item">
+                    <span class="key">Drag</span>
+                    <span class="action">周囲を見渡す</span>
+                </div>
+                <div class="control-item">
+                    <span class="key">W,A,S,D</span>
+                    <span class="action">歩いて移動</span>
+                </div>
+                <div class="control-item">
+                    <span class="key">Space</span>
+                    <span class="action">少し浮き上がる</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- スマホ用バーチャルジョイスティック/簡易コントローラー -->
+        <div id="mobile-controller" class="mobile-only">
+            <button id="move-forward" class="ctrl-btn">▲</button>
+            <div class="ctrl-row">
+                <button id="move-left" class="ctrl-btn">◀</button>
+                <button id="move-backward" class="ctrl-btn">▼</button>
+                <button id="move-right" class="ctrl-btn">▶</button>
+            </div>
+        </div>
+
+        <!-- アナウンス表示（願い事が飾られたときの通知など） -->
+        <div id="toast-notification" class="toast hidden"></div>
+
+        <!-- 賽銭箱接近時のUIプロンプト -->
+        <div id="saisen-prompt" class="hidden">
+            <span>賽銭箱の前にいます</span>
+            <button id="saisen-btn">お賽銭を入れて参拝する (F)</button>
+        </div>
+    </div>
+
+    <!-- 参拝演出用暗転オーバーレイ -->
+    <div id="worship-overlay" class="overlay hidden">
+        <div class="worship-card">
+            <h2 id="worship-steps" class="worship-text">二礼 二拍手 一礼</h2>
+            <p id="worship-wish" class="worship-subtext">願いが天の川へ届きますように...</p>
+        </div>
+    </div>
+
+    <!-- 3Dロジックの読み込み -->
+    <script src="app.js"></script>
+</body>
+</html>

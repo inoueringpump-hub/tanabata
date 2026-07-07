@@ -1,0 +1,663 @@
+/* ==========================================
+   七夕の夜空と願いの笹原 - スタイルシート (プレミアム版)
+   ========================================== */
+
+:root {
+    --bg-dark: #02040a;
+    --bg-panel: rgba(8, 14, 32, 0.75);
+    --border-gold: rgba(212, 175, 55, 0.35);
+    --gold: #e5c158;
+    --gold-glow: rgba(229, 193, 88, 0.5);
+    --text-light: #f8fafc;
+    --text-muted: #cbd5e1;
+    --font-jp: 'Noto Serif JP', serif;
+    --font-en: 'Outfit', sans-serif;
+    --transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+}
+
+body, html {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: var(--bg-dark);
+    font-family: var(--font-jp);
+    color: var(--text-light);
+}
+
+/* 3Dキャンバス */
+#webgl-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+}
+
+/* 共通ボタン・UI要素 */
+.btn-primary {
+    font-family: var(--font-jp);
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: #030611;
+    background: linear-gradient(135deg, #fff3d4, var(--gold));
+    border: none;
+    border-radius: 4px;
+    padding: 14px 30px;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(229, 193, 88, 0.4), 0 0 30px rgba(229, 193, 88, 0.1);
+    transition: var(--transition);
+    letter-spacing: 0.12em;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 25px rgba(229, 193, 88, 0.6), 0 0 40px rgba(229, 193, 88, 0.2);
+}
+
+.btn-primary:active {
+    transform: translateY(1px);
+}
+
+/* ウェルカム画面オーバーレイ */
+.overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at center, rgba(6, 12, 30, 0.96) 0%, rgba(2, 4, 10, 0.99) 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+    transition: opacity 1.0s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.overlay.fade-out {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.welcome-card {
+    background: rgba(8, 14, 32, 0.7);
+    border: 1px solid var(--border-gold);
+    backdrop-filter: blur(25px);
+    -webkit-backdrop-filter: blur(25px);
+    border-radius: 12px;
+    padding: 45px 40px;
+    max-width: 600px;
+    width: 90%;
+    text-align: center;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), 0 0 45px rgba(229, 193, 88, 0.15);
+}
+
+.welcome-card h1 {
+    font-size: 2.3rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    background: linear-gradient(to bottom, #ffffff 20%, #ffd976 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+    text-shadow: 0 0 25px rgba(229, 193, 88, 0.3);
+}
+
+.subtitle {
+    font-size: 1.1rem;
+    color: var(--gold);
+    letter-spacing: 0.22em;
+    margin-bottom: 24px;
+    text-shadow: 0 0 10px rgba(229, 193, 88, 0.2);
+}
+
+.welcome-decor {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    margin-bottom: 24px;
+}
+
+.welcome-decor .star {
+    color: var(--gold);
+    text-shadow: 0 0 8px var(--gold-glow);
+    animation: pulse 2.2s infinite ease-in-out;
+}
+
+.welcome-decor .line {
+    width: 90px;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold), transparent);
+}
+
+.description {
+    font-size: 0.95rem;
+    line-height: 1.9;
+    color: var(--text-muted);
+    margin-bottom: 32px;
+    font-weight: 300;
+}
+
+.control-hints-welcome {
+    margin-top: 30px;
+    border-top: 1px solid rgba(229, 193, 88, 0.15);
+    padding-top: 20px;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+}
+
+.control-hints-welcome strong {
+    color: var(--gold);
+}
+
+/* メインUIコンテナ */
+#ui-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 28px;
+    transition: opacity 0.5s ease;
+}
+
+#ui-container.hidden {
+    opacity: 0;
+}
+
+#ui-container * {
+    pointer-events: auto;
+}
+
+/* ヘッダー */
+.app-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+}
+
+.glow-text {
+    font-size: 1.7rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: #fff;
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.5), 0 0 20px var(--gold-glow);
+}
+
+.btn-icon {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-gold);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    color: var(--text-light);
+    font-size: 1.25rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4), inset 0 0 10px rgba(229, 193, 88, 0.05);
+    transition: var(--transition);
+}
+
+.btn-icon:hover {
+    border-color: var(--gold);
+    box-shadow: 0 0 20px var(--gold-glow);
+    transform: scale(1.06);
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* グラスモルフィズムパネル (より美しく発光) */
+.glass-panel {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-gold);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    border-radius: 8px;
+    padding: 22px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55), 
+                inset 0 0 20px rgba(229, 193, 88, 0.02),
+                0 0 15px rgba(229, 193, 88, 0.05);
+}
+
+/* 左下: 願い事入力フォーム */
+.wish-form-panel {
+    position: absolute;
+    bottom: 28px;
+    left: 28px;
+    width: 330px;
+}
+
+.wish-form-panel h3 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 16px;
+    color: var(--gold);
+    border-bottom: 1px solid var(--border-gold);
+    padding-bottom: 8px;
+    letter-spacing: 0.06em;
+    text-shadow: 0 0 8px rgba(229, 193, 88, 0.2);
+}
+
+.input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 16px;
+}
+
+.input-group label {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+.input-group input {
+    background: rgba(3, 6, 17, 0.85);
+    border: 1px solid rgba(229, 193, 88, 0.2);
+    border-radius: 4px;
+    padding: 11px 13px;
+    color: var(--text-light);
+    font-family: var(--font-jp);
+    font-size: 0.9rem;
+    outline: none;
+    transition: var(--transition);
+}
+
+.input-group input:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 12px rgba(229, 193, 88, 0.25);
+}
+
+.wish-type-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 16px;
+}
+
+.wish-type-group label {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+.wish-type-options {
+    display: flex;
+    gap: 12px;
+}
+
+.wish-type-opt {
+    flex: 1;
+    background: rgba(3, 6, 17, 0.85);
+    border: 1px solid rgba(229, 193, 88, 0.2);
+    border-radius: 4px;
+    padding: 8px;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    text-align: center;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.wish-type-opt input {
+    display: none;
+}
+
+.wish-type-opt:hover {
+    border-color: rgba(229, 193, 88, 0.5);
+    color: var(--text-light);
+}
+
+.wish-type-opt.active {
+    border-color: var(--gold);
+    color: var(--gold);
+    box-shadow: 0 0 10px rgba(229, 193, 88, 0.2);
+}
+
+.color-picker-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 22px;
+}
+
+.color-picker-group label {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+.color-options {
+    display: flex;
+    gap: 14px;
+}
+
+.color-opt {
+    width: 25px;
+    height: 25px;
+    border-radius: 50%;
+    background-color: var(--opt-color);
+    cursor: pointer;
+    position: relative;
+    border: 2px solid transparent;
+    transition: var(--transition);
+    box-shadow: 0 3px 6px rgba(0,0,0,0.4);
+}
+
+.color-opt input {
+    display: none;
+}
+
+.color-opt:hover {
+    transform: scale(1.18);
+}
+
+.color-opt.active {
+    border-color: #fff;
+    box-shadow: 0 0 12px var(--opt-color);
+    transform: scale(1.12);
+}
+
+.btn-submit {
+    width: 100%;
+    background: linear-gradient(135deg, #131d45, #080d21);
+    color: var(--gold);
+    border: 1px solid var(--border-gold);
+    border-radius: 4px;
+    padding: 11px;
+    font-family: var(--font-jp);
+    font-weight: 700;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: var(--transition);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    letter-spacing: 0.08em;
+}
+
+.btn-submit:hover {
+    background: linear-gradient(135deg, var(--gold), #fff3d4);
+    color: #030611;
+    box-shadow: 0 4px 18px var(--gold-glow);
+    border-color: transparent;
+}
+
+/* 右下: 操作ヘルプ */
+.help-panel {
+    position: absolute;
+    bottom: 28px;
+    right: 28px;
+    width: 270px;
+}
+
+.help-panel h4 {
+    font-size: 0.98rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+    color: var(--gold);
+    text-shadow: 0 0 8px rgba(229, 193, 88, 0.15);
+}
+
+.help-content {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.control-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.85rem;
+}
+
+.key {
+    background: rgba(229, 193, 88, 0.08);
+    border: 1px solid rgba(229, 193, 88, 0.25);
+    border-radius: 4px;
+    padding: 3px 9px;
+    font-family: var(--font-en);
+    font-weight: 600;
+    font-size: 0.75rem;
+    color: var(--gold);
+    box-shadow: inset 0 0 5px rgba(229, 193, 88, 0.05);
+}
+
+.action {
+    color: var(--text-muted);
+}
+
+/* スマホ用コントローラー */
+#mobile-controller {
+    position: absolute;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.ctrl-btn {
+    width: 52px;
+    height: 52px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-gold);
+    border-radius: 50%;
+    color: var(--text-light);
+    font-size: 1.25rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    transition: active 0.1s;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+}
+
+.ctrl-btn:active {
+    background: var(--gold);
+    color: #030611;
+}
+
+.ctrl-row {
+    display: flex;
+    gap: 20px;
+}
+
+/* モバイルレスポンシブ */
+.mobile-only {
+    display: none !important;
+}
+
+@media (max-width: 768px) {
+    .mobile-only {
+        display: flex !important;
+    }
+    
+    .wish-form-panel {
+        position: static;
+        width: 100%;
+        margin-bottom: 20px;
+    }
+    
+    .help-panel {
+        display: none;
+    }
+
+    #ui-container {
+        justify-content: flex-start;
+        gap: 20px;
+        overflow-y: auto;
+        pointer-events: auto;
+        padding: 16px;
+    }
+    
+    #mobile-controller {
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 20;
+    }
+    
+    .welcome-card {
+        padding: 30px 24px;
+    }
+    
+    .welcome-card h1 {
+        font-size: 1.8rem;
+    }
+}
+
+/* トースト通知 (より美しく浮遊) */
+.toast {
+    position: absolute;
+    top: 95px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(6, 12, 35, 0.9);
+    border: 1px solid var(--gold);
+    color: #fff;
+    padding: 12px 28px;
+    border-radius: 30px;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 25px rgba(229, 193, 88, 0.35);
+    font-size: 0.92rem;
+    z-index: 50;
+    animation: slideDownFade 3.2s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+    pointer-events: none;
+    letter-spacing: 0.06em;
+    text-align: center;
+}
+
+/* アニメーション */
+@keyframes pulse {
+    0%, 100% { opacity: 0.35; transform: scale(0.92); }
+    50% { opacity: 1; transform: scale(1.08); color: #fff; text-shadow: 0 0 15px var(--gold-glow); }
+}
+
+@keyframes slideDownFade {
+    0% { opacity: 0; transform: translate(-50%, -25px); }
+    12% { opacity: 1; transform: translate(-50%, 0); }
+    88% { opacity: 1; transform: translate(-50%, 0); }
+    100% { opacity: 0; transform: translate(-50%, -25px); }
+}
+
+/* 賽銭箱接近時のプロンプトUI */
+#saisen-prompt {
+    position: fixed;
+    bottom: 120px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(3, 6, 20, 0.92);
+    border: 1px solid rgba(229, 193, 88, 0.5);
+    color: #fff;
+    padding: 10px 24px;
+    border-radius: 40px;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6), 0 0 15px rgba(229, 193, 88, 0.2);
+    font-family: 'Noto Serif JP', serif;
+    font-size: 1.0rem;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    z-index: 45;
+    pointer-events: auto;
+    letter-spacing: 0.05em;
+    animation: saisenFadeIn 0.3s ease forwards;
+}
+
+#saisen-prompt.hidden {
+    display: none !important;
+}
+
+#saisen-btn {
+    background: #b91c1c;
+    border: none;
+    color: white;
+    padding: 6px 16px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-weight: bold;
+    font-family: 'Noto Serif JP', serif;
+    font-size: 0.88rem;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.3);
+    transition: background-color 0.2s, transform 0.1s;
+}
+
+#saisen-btn:hover {
+    background-color: #dc2626;
+    transform: translateY(-1px);
+}
+
+#saisen-btn:active {
+    transform: translateY(1px);
+}
+
+/* 参拝演出用オーバーレイ */
+#worship-overlay {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.88);
+    z-index: 100;
+    opacity: 0;
+    transition: opacity 1.0s ease;
+}
+
+#worship-overlay.visible {
+    opacity: 1 !important;
+    display: flex !important;
+}
+
+.worship-card {
+    text-align: center;
+    color: #f8fafc;
+    font-family: 'Noto Serif JP', serif;
+}
+
+.worship-text {
+    font-size: 2.5rem;
+    letter-spacing: 0.5rem;
+    margin-bottom: 20px;
+    text-shadow: 0 0 12px rgba(255,255,255,0.4);
+    animation: worshipTextPulse 1.8s ease-in-out infinite alternate;
+}
+
+.worship-subtext {
+    font-size: 1.25rem;
+    color: #94a3b8;
+    letter-spacing: 0.1em;
+}
+
+@keyframes saisenFadeIn {
+    0% { opacity: 0; transform: translate(-50%, 15px); }
+    100% { opacity: 1; transform: translate(-50%, 0); }
+}
+
+@keyframes worshipTextPulse {
+    0% { transform: scale(0.96); opacity: 0.8; }
+    100% { transform: scale(1.04); opacity: 1; text-shadow: 0 0 20px rgba(255,255,255,0.6); }
+}
